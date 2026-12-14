@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Warmly</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Warmly">
+<meta name="theme-color" content="#fde9d6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon.svg">
+<style>
+  :root {
+    --ink: #2e2522; --muted: #6e625c; --orange: #ff7a1f;
+    --bg-top: #fde3cb; --bg-bot: #fdf6f0;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", system-ui, sans-serif;
+    color: var(--ink);
+    background: radial-gradient(120% 70% at 50% 35%, #fdd9b8 0%, var(--bg-top) 35%, var(--bg-bot) 80%);
+    background-attachment: fixed;
+    overflow: hidden; user-select: none; -webkit-user-select: none;
+  }
+  .app {
+    height: 100%; display: flex; flex-direction: column; align-items: center;
+    padding: calc(env(safe-area-inset-top) + 14px) 24px calc(env(safe-area-inset-bottom) + 18px);
+    max-width: 480px; margin: 0 auto;
+  }
+  header { width: 100%; display: flex; justify-content: space-between; align-items: center; }
+  .brand { display: flex; align-items: center; gap: 8px; font-size: 30px; font-weight: 700; letter-spacing: -0.5px; }
+  .brand svg { width: 30px; height: 34px; }
+  .icon-btn {
+    width: 54px; height: 54px; border-radius: 50%; border: 0; display: grid; place-items: center;
+    background: rgba(255,255,255,.75); box-shadow: 0 6px 18px rgba(160,90,40,.12); color: var(--ink);
+  }
+  .icon-btn svg { width: 24px; height: 24px; }
+
+  .stage { flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; }
+  .orb-wrap { position: relative; width: min(82vw, 380px, 46vh); aspect-ratio: 1; display: grid; place-items: center; }
+  .ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,170,100,.0) 55%, rgba(255,160,90,.18) 70%, rgba(255,190,140,.05) 100%);
+    border: 1.5px solid rgba(255,255,255,.45);
+    transition: opacity .6s;
+  }
+  .ring:nth-child(2) { inset: 5%; } .ring:nth-child(3) { inset: 10%; } .ring:nth-child(4) { inset: 15%; }
+  .orb {
+    position: relative; width: 70%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 45% 25%, #ffc15a 0%, #ff9a2e 40%, #ff6a1f 72%, #ff4a24 100%);
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,.5) inset, 0 30px 80px rgba(255,110,40,.45);
+    transition: filter .6s, transform .6s;
+  }
+  .orb svg { width: 36%; color: #fff6ea; }
+  body:not(.on) .orb { filter: saturate(.45) brightness(1.08); transform: scale(.96); }
+  body:not(.on) .ring { opacity: .35; }
+  body.on .ring { animation: pulse 2.6s ease-in-out infinite; }
+  body.on .ring:nth-child(2) { animation-delay: .25s; } body.on .ring:nth-child(3) { animation-delay: .5s; } body.on .ring:nth-child(4) { animation-delay: .75s; }
+  body.on .orb { animation: breathe 2.6s ease-in-out infinite; }
+  body.on .orb svg path { animation: wave 1.6s ease-in-out infinite; }
+  body.on .orb svg path:nth-child(2) { animation-delay: .2s; } body.on .orb svg path:nth-child(3) { animation-delay: .4s; }
+  @keyframes pulse { 0%,100% { transform: scale(1); opacity: .9 } 50% { transform: scale(1.04); opacity: .55 } }
+  @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.025) } }
+  @keyframes wave { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4%) } }
+
+  .status { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 600; letter-spacing: -0.5px; margin: 6px 0 26px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #c9bdb5; }
+  body.on .dot { background: var(--orange); box-shadow: 0 0 0 5px rgba(255,122,31,.18); animation: blink 1.4s ease-in-out infinite; }
+  @keyframes blink { 50% { opacity: .45 } }
+
+  .seg {
+    width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px;
+    border-radius: 999px; background: rgba(232,214,200,.55);
+  }
+  .seg button {
+    border: 0; background: transparent; border-radius: 999px; height: 54px; font: inherit; font-size: 18px; font-weight: 500;
+    color: var(--muted); display: flex; align-items: center; justify-content: center; gap: 8px; transition: background .25s, color .25s;
+  }
+  .seg button svg { width: 22px; height: 22px; }
+  .seg button.sel { background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(150,90,50,.12); }
+  .seg button.sel svg { color: var(--orange); }
+
+  .main {
+    margin-top: 20px; width: 100%; height: 72px; border: 0; border-radius: 999px; font: inherit; font-size: 24px; font-weight: 600;
+    color: #fff; background: linear-gradient(#3a302c, #261f1c); display: flex; align-items: center; justify-content: center; gap: 14px;
+    box-shadow: 0 12px 26px rgba(40,25,20,.25); transition: transform .12s;
+  }
+  .main:active { transform: scale(.98); }
+  .main svg { width: 28px; height: 28px; }
+
+  .timer { position: relative; margin-top: 22px; display: flex; align-items: center; gap: 10px; font-size: 19px; color: var(--muted); }
+  .timer svg { width: 22px; height: 22px; }
+  .timer select { position: absolute; inset: 0; opacity: 0; font-size: 16px; }
+  .foot { margin-top: auto; padding-top: 18px; display: flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); }
+  .foot svg { width: 18px; height: 18px; }
+
+  /* Settings sheet */
+  .scrim { position: fixed; inset: 0; background: rgba(40,25,20,.3); opacity: 0; pointer-events: none; transition: opacity .25s; }
+  .sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; max-width: 480px; margin: 0 auto; background: #fffaf5; border-radius: 26px 26px 0 0;
+    padding: 22px 24px calc(env(safe-area-inset-bottom) + 24px); transform: translateY(105%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+  }
+  body.sheet-open .scrim { opacity: 1; pointer-events: auto; }
+  body.sheet-open .sheet { transform: none; }
+  .sheet h2 { margin: 0 0 14px; font-size: 22px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0; border-bottom: 1px solid #f0e3d8; font-size: 17px; }
+  .row small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .sw { position: relative; width: 52px; height: 32px; flex: none; }
+  .sw input { opacity: 0; width: 0; height: 0; }
+  .sw span { position: absolute; inset: 0; border-radius: 99px; background: #e2d6cc; transition: .2s; }
+  .sw span::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 4px rgba(0,0,0,.2); transition: .2s; }
+  .sw input:checked + span { background: var(--orange); }
+  .sw input:checked + span::after { transform: translateX(20px); }
+  .stats { margin-top: 14px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  #gl { position: fixed; left: 0; top: 0; width: 2px; height: 2px; opacity: 0.01; pointer-events: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 30 34" fill="none" stroke="#ff7a1f" stroke-width="3.2" stroke-linecap="round">
+        <path d="M7 3c-5 5 5 9 0 14s5 9 0 14" stroke="#f2471c"/><path d="M15 3c-5 5 5 9 0 14s5 9 0 14"/><path d="M23 3c-5 5 5 9 0 14s5 9 0 14" stroke="#ffa23a"/>
+      </svg>
+      Warmly
+    </div>
+    <button class="icon-btn" id="openSettings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.6" fill="#fff"/><circle cx="15" cy="17" r="2.6" fill="#fff"/></svg>
+    </button>
+  </header>
+
+  <div class="stage">
+    <div class="orb-wrap">
+      <div class="ring"></div><div class="ring"></div><div class="ring"></div><div class="ring"></div>
+      <div class="orb">
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="round">
+          <path d="M18 12c-7 8 7 14 0 20s7 13 0 20"/><path d="M32 8c-8 9 8 15 0 23s8 15 0 23"/><path d="M46 12c-7 8 7 14 0 20s7 13 0 20"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="status"><span class="dot"></span><span id="statusText">Ready</span></div>
+
+  <div class="seg" id="seg">
+    <button data-p="gentle">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 18h18M6 21h12M7.5 15a4.5 4.5 0 0 1 9 0M12 6v2.5M5 9.5l1.6 1.4M19 9.5l-1.6 1.4M2.5 14.5h2M19.5 14.5h2"/></svg>Gentle</button>
+    <button data-p="warm">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.7 1.7M17 17l1.7 1.7M5.3 18.7 7 17M17 7l1.7-1.7"/></svg>Warm</button>
+    <button data-p="toasty">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>Toasty</button>
+  </div>
+
+  <button class="main" id="main">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v8"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg>
+    <span id="mainText">Start</span>
+  </button>
+
+  <div class="timer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M18.5 6l1.5-1.5"/></svg>
+    <span id="timerText">Auto-stop in 20:00</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:18px"><path d="m6 9 6 6 6-6"/></svg>
+    <select id="timerSel" aria-label="Auto-stop">
+      <option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option>
+      <option value="30">30 min</option><option value="45">45 min</option><option value="60">60 min</option><option value="0">Never</option>
+    </select>
+  </div>
+
+  <div class="foot">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.9 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+    Stop if your phone feels too hot.
+  </div>
+</div>
+
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet">
+  <h2>Settings</h2>
+  <div class="row"><div>CPU heat<small id="cpuInfo">Web workers on every core</small></div><label class="sw"><input type="checkbox" id="optCpu"><span></span></label></div>
+  <div class="row"><div>GPU heat<small>WebGL2 shader every frame</small></div><label class="sw"><input type="checkbox" id="optGpu"><span></span></label></div>
+  <div class="row"><div>Tip<small>Max brightness adds extra heat from the screen</small></div></div>
+  <div class="stats" id="stats"></div>
+</div>
+
+<canvas id="gl" width="720" height="720"></canvas>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const CORES = Math.max(2, navigator.hardwareConcurrency || 6);
+  const PRESETS = {
+    gentle: { workers: Math.max(1, Math.round(CORES / 3)), duty: 0.6, iter: 64 },
+    warm:   { workers: Math.max(2, CORES - 2),            duty: 1.0, iter: 192 },
+    toasty: { workers: CORES,                             duty: 1.0, iter: 384 },
+  };
+  const store = JSON.parse(localStorage.getItem('warmly') || '{}');
+  const state = Object.assign({ preset: 'warm', minutes: 20, cpu: true, gpu: true }, store);
+  const save = () => localStorage.setItem('warmly', JSON.stringify({ preset: state.preset, minutes: state.minutes, cpu: state.cpu, gpu: state.gpu }));
+
+  let running = false, endAt = 0, tick = null, wakeLock = null;
+
+  /* ---------- CPU: blob web workers ---------- */
+  const workerSrc = `
+    let run = false, duty = 1, sink = 0;
+    onmessage = e => { if (e.data.cmd === 'start') { duty = e.data.duty; if (!run) { run = true; loop(); } } else run = false; };
+    function loop() {
+      if (!run) return;
+      const slice = 60, end = performance.now() + slice * duty;
+      let x = Math.random() + 1;
+      while (performance.now() < end) {
+        for (let i = 0; i < 25000; i++) x = Math.sqrt(x * x + 1.2345) * 0.9999 + Math.sin(x) * Math.cos(x * 0.5);
+      }
+      sink += x;
+      setTimeout(loop, duty >= 1 ? 0 : slice * (1 - duty));
+    }`;
+  const workerURL = URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }));
+  let workers = [];
+  function setWorkers(n, duty) {
+    while (workers.length > n) workers.pop().terminate();
+    while (workers.length < n) workers.push(new Worker(workerURL));
+    workers.forEach(w => w.postMessage({ cmd: 'start', duty }));
+  }
+  function stopWorkers() { workers.forEach(w => w.terminate()); workers = []; }
+
+  /* ---------- GPU: WebGL2 fragment shader ---------- */
+  const canvas = $('gl');
+  const gl = canvas.getContext('webgl2', { antialias: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+  let prog, uIter, uTime, raf = null, iter = 192;
+  const px = new Uint8Array(4);
+  if (gl) {
+    const vs = `#version 300 es
+      in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`;
+    const fs = `#version 300 es
+      precision highp float;
+      uniform int u_iter; uniform float u_time; out vec4 o;
+      void main(){
+        vec2 uv = gl_FragCoord.xy / 720.0;
+        vec3 c = vec3(uv, fract(u_time));
+        for (int i = 0; i < u_iter; i++) {
+          c = fract(sin(c.yzx * 12.9898 + c * 78.233 + float(i) * 0.137) * 43758.5453);
+          c += cos(c * 6.2831 + u_time) * 0.01 + sqrt(abs(c.zxy)) * 0.001;
+        }
+        o = vec4(c, 1.0);
+      }`;
+    const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); return x; };
+    prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 3,-1, -1,3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    uIter = gl.getUniformLocation(prog, 'u_iter'); uTime = gl.getUniformLocation(prog, 'u_time');
+    gl.viewport(0, 0, 720, 720);
+  }
+  function frame(t) {
+    gl.uniform1i(uIter, iter); gl.uniform1f(uTime, t * 0.001);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); // force the GPU to finish the work
+    raf = requestAnimationFrame(frame);
+  }
+  function startGpu(n) { if (!gl) return; iter = n; if (!raf) raf = requestAnimationFrame(frame); }
+  function stopGpu() { if (raf) cancelAnimationFrame(raf); raf = null; }
+
+  /* ---------- Wake lock ---------- */
+  async function lockScreen() {
+    try { if ('wakeLock' in navigator && !wakeLock) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => wakeLock = null); } } catch (e) {}
+  }
+  function unlockScreen() { if (wakeLock) wakeLock.release().catch(() => {}); wakeLock = null; }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && running) { lockScreen(); apply(); }
+  });
+
+  /* ---------- Control ---------- */
+  function apply() {
+    const p = PRESETS[state.preset];
+    if (state.cpu) setWorkers(p.workers, p.duty); else stopWorkers();
+    if (state.gpu) startGpu(p.iter); else stopGpu();
+    $('stats').textContent = `Cores: ${CORES} · Workers: ${state.cpu ? p.workers : 0} @ ${Math.round(p.duty * 100)}% · Shader: ${state.gpu && gl ? p.iter + ' iterations' : 'off'}${gl ? '' : ' (WebGL2 unavailable)'}`;
+  }
+  function start() {
+    running = true; document.body.classList.add('on');
+    endAt = state.minutes ? Date.now() + state.minutes * 60000 : 0;
+    apply(); lockScreen();
+    tick = setInterval(updateTimer, 1000); render();
+  }
+  function stop() {
+    running = false; document.body.classList.remove('on');
+    stopWorkers(); stopGpu(); unlockScreen(); clearInterval(tick); render();
+  }
+  const fmt = ms => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+  function updateTimer() {
+    if (running && endAt && Date.now() >= endAt) return stop();
+    $('timerText').textContent = !state.minutes ? 'Auto-stop off'
+      : `Auto-stop in ${fmt(running ? endAt - Date.now() : state.minutes * 60000)}`;
+  }
+  function render() {
+    $('statusText').textContent = running ? 'Warming' : 'Ready';
+    $('mainText').textContent = running ? 'Stop' : 'Start';
+    document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('sel', b.dataset.p === state.preset));
+    $('timerSel').value = String(state.minutes);
+    $('optCpu').checked = state.cpu; $('optGpu').checked = state.gpu;
+    updateTimer();
+    if (running) apply();
+    else $('stats').textContent = `Cores detected: ${CORES}${gl ? '' : ' · WebGL2 unavailable'}`;
+  }
+
+  $('main').onclick = () => running ? stop() : start();
+  $('seg').onclick = e => { const b = e.target.closest('button'); if (!b) return; state.preset = b.dataset.p; save(); render(); };
+  $('timerSel').onchange = e => {
+    state.minutes = +e.target.value; save();
+    if (running) endAt = state.minutes ? Date.now() + state.minutes * 60000 : 0;
+    updateTimer();
+  };
+  $('optCpu').onchange = e => { state.cpu = e.target.checked; save(); render(); };
+  $('optGpu').onchange = e => { state.gpu = e.target.checked; save(); render(); };
+  $('openSettings').onclick = () => document.body.classList.add('sheet-open');
+  $('scrim').onclick = () => document.body.classList.remove('sheet-open');
+
+  render();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
