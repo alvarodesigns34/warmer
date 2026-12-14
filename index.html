@@ -40,8 +40,8 @@
   }
   .icon-btn svg { width: 24px; height: 24px; }
 
-  .stage { flex: 1; width: 100%; display: grid; place-items: center; min-height: 0; }
-  .orb-wrap { position: relative; width: min(82vw, 380px, 46vh); aspect-ratio: 1; display: grid; place-items: center; }
+  .stage { flex: 1 1 auto; width: 100%; display: grid; place-items: center; min-height: 0; padding: 18px 0 28px; }
+  .orb-wrap { --s: max(150px, min(80vw, 360px, calc(100vh - 440px), calc(100dvh - 440px))); position: relative; width: var(--s); height: var(--s); flex: none; display: grid; place-items: center; }
   .ring {
     position: absolute; inset: 0; border-radius: 50%;
     background: radial-gradient(circle, rgba(255,170,100,.0) 55%, rgba(255,160,90,.18) 70%, rgba(255,190,140,.05) 100%);
@@ -50,9 +50,9 @@
   }
   .ring:nth-child(2) { inset: 5%; } .ring:nth-child(3) { inset: 10%; } .ring:nth-child(4) { inset: 15%; }
   .orb {
-    position: relative; width: 70%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+    position: relative; width: 70%; height: 70%; border-radius: 50%; display: grid; place-items: center;
     background: radial-gradient(circle at 45% 25%, #ffc15a 0%, #ff9a2e 40%, #ff6a1f 72%, #ff4a24 100%);
-    box-shadow: 0 0 0 1.5px rgba(255,255,255,.5) inset, 0 30px 80px rgba(255,110,40,.45);
+    box-shadow: 0 0 0 1.5px rgba(255,255,255,.5) inset, 0 18px 50px rgba(255,110,40,.4);
     transition: filter .6s, transform .6s;
   }
   .orb svg { width: 36%; color: #fff6ea; }
@@ -67,12 +67,12 @@
   @keyframes breathe { 0%,100% { transform: scale(1) } 50% { transform: scale(1.025) } }
   @keyframes wave { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4%) } }
 
-  .status { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 600; letter-spacing: -0.5px; margin: 6px 0 26px; }
+  .status { display: flex; align-items: center; gap: 12px; font-size: 34px; font-weight: 600; letter-spacing: -0.5px; margin: 0 0 22px; position: relative; z-index: 1; flex: none; }
   .dot { width: 12px; height: 12px; border-radius: 50%; background: #c9bdb5; }
   body.on .dot { background: var(--orange); box-shadow: 0 0 0 5px rgba(255,122,31,.18); animation: blink 1.4s ease-in-out infinite; }
   @keyframes blink { 50% { opacity: .45 } }
 
-  .seg {
+  .seg { flex: none;
     width: 100%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px;
     border-radius: 999px; background: rgba(232,214,200,.55);
   }
@@ -84,7 +84,7 @@
   .seg button.sel { background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(150,90,50,.12); }
   .seg button.sel svg { color: var(--orange); }
 
-  .main {
+  .main { flex: none;
     margin-top: 20px; width: 100%; height: 72px; border: 0; border-radius: 999px; font: inherit; font-size: 24px; font-weight: 600;
     color: #fff; background: linear-gradient(#3a302c, #261f1c); display: flex; align-items: center; justify-content: center; gap: 14px;
     box-shadow: 0 12px 26px rgba(40,25,20,.25); transition: transform .12s;
